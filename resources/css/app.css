@@ -1,0 +1,68 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    :root {
+        --bg-soft: #f4f1ea;
+        --surface: #fffef9;
+        --text-main: #252320;
+        --text-muted: #6b665f;
+        --brand: #3f3a34;
+        --brand-deep: #22201d;
+        --line-soft: #d8d2c8;
+    }
+
+    body {
+        font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+        background: var(--bg-soft);
+        color: var(--text-main);
+    }
+}
+
+@layer components {
+    .shop-shell {
+        @apply rounded-none border border-[color:var(--line-soft)] bg-[color:var(--surface)] shadow-none;
+    }
+
+    .shop-heading {
+        font-family: "Playfair Display", ui-serif, Georgia, serif;
+        letter-spacing: 0.012em;
+    }
+
+    .soft-chip {
+        @apply inline-flex items-center rounded-none border border-[color:var(--line-soft)] bg-transparent px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-[color:var(--text-muted)];
+    }
+
+    .field-control {
+        @apply mt-1 w-full rounded-none border border-[color:var(--line-soft)] bg-[color:var(--surface)] px-3 py-2 text-sm text-[color:var(--text-main)] transition focus:border-[color:var(--brand)] focus:outline-none focus:ring-0;
+    }
+
+    .primary-cta {
+        @apply inline-flex items-center justify-center rounded-none border border-[color:var(--brand)] bg-[color:var(--brand)] px-6 py-3 text-sm font-semibold text-[color:var(--surface)] transition hover:bg-[color:var(--brand-deep)];
+    }
+
+    .secondary-cta {
+        @apply inline-flex items-center justify-center rounded-none border border-[color:var(--line-soft)] bg-transparent px-6 py-3 text-sm font-semibold text-[color:var(--brand)] transition hover:bg-[#ebe6db];
+    }
+
+    .aesop-link {
+        @apply text-[color:var(--brand)] transition hover:text-[color:var(--brand-deep)];
+    }
+}
+
+@layer utilities {
+    .scrollbar-hide::-webkit-scrollbar {
+        display: none;
+    }
+    .scrollbar-hide {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+}
+
+[x-cloak] {
+    display: none !important;
+}
