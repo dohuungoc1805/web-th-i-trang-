@@ -29,7 +29,7 @@ class CouponController extends Controller
         $data['code'] = strtoupper($data['code']);
         Coupon::query()->create($data);
 
-        return redirect()->route('admin.coupons.index')->with('status', 'Coupon created.');
+        return redirect()->route('admin.coupons.index')->with('status', 'Đã tạo mã giảm giá.');
     }
 
     public function edit(Coupon $coupon): View
@@ -45,14 +45,14 @@ class CouponController extends Controller
         }
         $coupon->update($data);
 
-        return redirect()->route('admin.coupons.index')->with('status', 'Coupon updated.');
+        return redirect()->route('admin.coupons.index')->with('status', 'Đã cập nhật mã giảm giá.');
     }
 
     public function destroy(Coupon $coupon): RedirectResponse
     {
         $coupon->delete();
 
-        return redirect()->route('admin.coupons.index')->with('status', 'Coupon deleted.');
+        return redirect()->route('admin.coupons.index')->with('status', 'Đã xóa mã giảm giá.');
     }
 
     private function validated(Request $request, bool $isUpdate, ?Coupon $coupon = null): array

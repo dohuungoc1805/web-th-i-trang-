@@ -13,11 +13,11 @@ enum OrderStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Pending => 'Pending',
-            self::Processing => 'Processing',
-            self::Shipping => 'Shipping',
-            self::Completed => 'Completed',
-            self::Cancelled => 'Cancelled',
+            self::Pending => 'Chờ xử lý',
+            self::Processing => 'Đang xử lý',
+            self::Shipping => 'Đang giao hàng',
+            self::Completed => 'Hoàn thành',
+            self::Cancelled => 'Đã hủy',
         };
     }
 }

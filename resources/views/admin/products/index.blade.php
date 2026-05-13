@@ -1,24 +1,44 @@
 @extends('layouts.admin')
-@section('title', 'Products')
+@section('title', 'Sản phẩm')
 @section('content')
-    <div class="flex justify-between items-center mb-4">
-        <h1 class="text-2xl font-semibold">Products</h1>
-        <a href="{{ route('admin.products.create') }}" class="bg-slate-900 text-white text-sm rounded px-3 py-1">Add product</a>
-    </div>
-    <form method="get" class="mb-3 flex gap-2 text-sm">
-        <input name="q" class="border rounded px-2" value="{{ request('q') }}" placeholder="Search" />
-        <button class="bg-slate-200 rounded px-2" type="submit">Filter</button>
-    </form>
-    <div class="bg-white rounded border divide-y text-sm">
-        @foreach($products as $p)
-            <div class="p-2 flex justify-between items-center">
-                <div><a href="{{ route('products.show', $p->slug) }}" class="font-medium" target="_blank">{{ $p->name }}</a> <span class="text-slate-500">({{ $p->category?->name }})</span></div>
-                <div>
-                    <a class="underline" href="{{ route('admin.products.edit', $p) }}">Edit</a>
-                    <form class="inline" method="post" action="{{ route('admin.products.destroy', $p) }}" onsubmit="return confirm('Delete?')">@csrf @method('DELETE')<button class="text-red-600">Delete</button></form>
-                </div>
+    <div class="admin-shell">
+        <div class="admin-page-head">
+            <div>
+                <h1 class="admin-page-title">Sản phẩm</h1>
+                <p class="admin-page-lead">Quản lý giá, ảnh, biến thể và nhãn marketing.</p>
             </div>
-        @endforeach
+            <a href="{{ route('admin.products.create') }}" class="admin-btn shrink-0">Thêm sản phẩm</a>
+        </div>
+
+        <form method="get" class="admin-card mb-6 flex flex-wrap items-end gap-3">
+            <div class="min-w-[12rem] flex-1">
+                <label class="admin-label" for="q">Tìm kiếm</label>
+                <input id="q" name="q" class="admin-input" value="{{ request('q') }}" placeholder="Tên hoặc SKU…" />
+            </div>
+            <button class="admin-btn-outline" type="submit">Lọc</button>
+        </form>
+
+        <div class="admin-card divide-y divide-slate-100 p-0">
+            @foreach($products as $p)
+                <div class="flex flex-col gap-3 px-5 py-4 transition hover:bg-slate-50/80 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                        <a href="{{ route('products.show', $p->slug) }}" class="font-semibold text-slate-900 hover:text-orange-600" target="_blank" rel="noopener">{{ $p->name }}</a>
+                        <span class="text-slate-500">({{ $p->category?->name }})</span>
+                        <span class="ml-2 space-x-1 text-xs">
+                            @if($p->is_hot)<span class="rounded-md bg-amber-100 px-2 py-0.5 font-medium text-amber-900">Hot</span>@endif
+                            @if($p->is_on_sale)<span class="rounded-md bg-red-100 px-2 py-0.5 font-medium text-red-800">Sale</span>@endif
+                            @if($p->is_new)<span class="rounded-md bg-pink-100 px-2 py-0.5 font-medium text-pink-900">Mới</span>@endif
+                        </span>
+                    </div>
+                    <div class="flex shrink-0 items-center gap-4 text-sm">
+                        <a class="admin-link" href="{{ route('admin.products.edit', $p) }}">Sửa</a>
+                        <form class="inline" method="post" action="{{ route('admin.products.destroy', $p) }}" onsubmit="return confirm('Xóa sản phẩm này?')">@csrf @method('DELETE')
+                            <button type="submit" class="admin-link-danger">Xóa</button>
+                        </form>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+        <div class="mt-6">{{ $products->links() }}</div>
     </div>
-    <div class="mt-4">{{ $products->links() }}</div>
 @endsection

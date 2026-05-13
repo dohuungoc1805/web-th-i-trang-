@@ -32,6 +32,6 @@ class UserController extends Controller
         }
         $user->update(['is_blocked' => ! $user->is_blocked]);
 
-        return back()->with('status', 'User updated.');
+        return back()->with('status', 'Đã cập nhật người dùng.');
     }
 }

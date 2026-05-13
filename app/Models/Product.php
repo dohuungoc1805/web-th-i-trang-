@@ -20,6 +20,9 @@ class Product extends Model
         'compare_price',
         'sku',
         'is_featured',
+        'is_hot',
+        'is_on_sale',
+        'is_new',
         'is_active',
         'review_count',
         'average_rating',
@@ -31,6 +34,9 @@ class Product extends Model
             'price' => 'decimal:2',
             'compare_price' => 'decimal:2',
             'is_featured' => 'boolean',
+            'is_hot' => 'boolean',
+            'is_on_sale' => 'boolean',
+            'is_new' => 'boolean',
             'is_active' => 'boolean',
             'review_count' => 'integer',
             'average_rating' => 'decimal:2',
@@ -57,6 +63,22 @@ class Product extends Model
         }
 
         return Storage::disk('public')->url($this->main_image);
+    }
+
+    /** Main image, or first gallery image, or placeholder (for banners/cards). */
+    public function primaryImageUrl(): string
+    {
+        if ($this->main_image) {
+            return $this->mainImageUrl();
+        }
+        $first = $this->relationLoaded('images')
+            ? $this->images->sortBy('position')->first()
+            : $this->images()->orderBy('position')->first();
+        if ($first) {
+            return $first->publicUrl();
+        }
+
+        return $this->mainImageUrl();
     }
 
     public function discountPercent(): ?int

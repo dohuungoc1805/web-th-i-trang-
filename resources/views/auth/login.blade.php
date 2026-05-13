@@ -1,7 +1,7 @@
 <x-guest-layout>
     <div class="mb-6">
-        <h1 class="shop-heading text-3xl font-semibold text-[color:var(--brand)]">Sign in</h1>
-        <p class="mt-2 text-sm text-[color:var(--text-muted)]">Use your account to continue your shopping journey.</p>
+        <h1 class="shop-heading text-3xl font-semibold text-[color:var(--brand)]">Đăng nhập</h1>
+        <p class="mt-2 text-sm text-[color:var(--text-muted)]">Dùng tài khoản của bạn để tiếp tục mua sắm.</p>
     </div>
 
     <!-- Session Status -->

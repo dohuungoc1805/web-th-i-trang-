@@ -1,7 +1,7 @@
 <x-guest-layout>
     <div class="mb-6">
-        <h1 class="shop-heading text-3xl font-semibold text-[color:var(--brand)]">Create account</h1>
-        <p class="mt-2 text-sm text-[color:var(--text-muted)]">Register to save addresses, track orders and manage wishlist.</p>
+        <h1 class="shop-heading text-3xl font-semibold text-[color:var(--brand)]">Đăng ký tài khoản</h1>
+        <p class="mt-2 text-sm text-[color:var(--text-muted)]">Lưu địa chỉ, theo dõi đơn hàng và quản lý yêu thích.</p>
     </div>
 
     <form method="POST" action="{{ route('register') }}">

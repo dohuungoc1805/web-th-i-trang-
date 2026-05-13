@@ -57,7 +57,7 @@ class OrderController extends Controller
             $data['admin_note'] ?? null,
         );
 
-        return back()->with('status', 'Order updated.');
+        return back()->with('status', 'Đã cập nhật đơn hàng.');
     }
 
     public function bulkStatus(Request $request): RedirectResponse
@@ -71,7 +71,7 @@ class OrderController extends Controller
             $this->orderService->updateStatus($order, $data['status']);
         }
 
-        return back()->with('status', 'Orders updated.');
+        return back()->with('status', 'Đã cập nhật các đơn hàng.');
     }
 
     public function export(Request $request): StreamedResponse|Response

@@ -1,13 +1,48 @@
-<footer class="mt-16 border-t border-[color:var(--line-soft)] bg-[#e9e3d6]">
-    <div class="mx-auto flex max-w-[1200px] flex-col gap-5 px-4 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-10">
-        <div class="space-y-1">
-            <p class="shop-heading text-xl font-bold text-stone-900">{{ config('app.name') }}</p>
-            <p class="text-sm text-stone-500">© {{ date('Y') }} {{ config('app.name') }} — curated looks for modern wardrobes.</p>
-        </div>
-        <form method="post" action="{{ route('newsletter.store') }}" class="flex flex-wrap gap-2 sm:flex-nowrap">
+<section class="nd-newsletter-block" id="nd-newsletter">
+    <div class="nd-container">
+        <h2 class="shop-heading mb-2 text-2xl font-bold text-white sm:text-3xl">Đăng ký nhận ưu đãi</h2>
+        <p class="mb-6 text-sm opacity-90">Nhận thông tin khuyến mãi và bộ sưu tập mới qua email.</p>
+        <form method="post" action="{{ route('newsletter.store') }}" class="nd-newsletter-form max-w-lg">
             @csrf
-            <input name="email" type="email" required placeholder="Your email for weekly drops" class="w-full border border-[color:var(--line-soft)] bg-[color:var(--surface)] px-3 py-2 text-sm sm:w-64" />
-            <button type="submit" class="border border-[color:var(--brand)] bg-[color:var(--brand)] px-4 py-2 text-sm font-semibold text-[color:var(--surface)] transition hover:bg-[color:var(--brand-deep)]">Join</button>
+            <input name="email" type="email" required placeholder="Nhập email của bạn..." autocomplete="email">
+            <button type="submit">Đăng ký</button>
         </form>
+    </div>
+</section>
+
+<footer class="nd-footer mt-auto">
+    <div class="nd-footer-grid">
+        <div>
+            <a href="{{ route('home') }}" class="mb-4 flex items-center gap-2.5">
+                <span class="nd-logo-mark bg-[color:var(--accent)]">{{ strtoupper(\Illuminate\Support\Str::substr(config('app.name', 'ND'), 0, 2)) }}</span>
+                <div class="nd-logo-text leading-tight">
+                    <strong class="text-white">{{ strtoupper(\Illuminate\Support\Str::limit(config('app.name', 'Shop'), 14, '')) }}</strong>
+                    <small class="text-white/70">Thời trang</small>
+                </div>
+            </a>
+            <p class="text-sm leading-relaxed opacity-80">Thời trang nam nữ — phong cách hiện đại, chất liệu được chọn lọc và trải nghiệm mua sắm trực tuyến thuận tiện.</p>
+        </div>
+        <div class="nd-footer-col">
+            <h4>Về chúng tôi</h4>
+            <a href="{{ route('home') }}">Trang chủ</a>
+            <a href="{{ route('products.index') }}">Sản phẩm</a>
+            <a href="{{ route('login') }}">Tài khoản</a>
+        </div>
+        <div class="nd-footer-col">
+            <h4>Hỗ trợ</h4>
+            <a href="{{ route('purchases.index') }}">Đơn mua / lịch sử</a>
+            <a href="{{ route('cart.index') }}">Giỏ hàng</a>
+            <a href="{{ route('addresses.index') }}">Địa chỉ giao hàng</a>
+        </div>
+        <div class="nd-footer-col">
+            <h4>Liên hệ</h4>
+            <p class="py-1 text-sm opacity-80"><i class="fas fa-envelope mr-2 text-[color:var(--gold)]"></i> {{ config('mail.from.address') ?: 'hello@example.com' }}</p>
+            <p class="py-1 text-sm opacity-80"><i class="fas fa-phone-alt mr-2 text-[color:var(--gold)]"></i> {{ config('app.support_phone', '0123 456 789') }}</p>
+        </div>
+    </div>
+    <div class="nd-footer-bottom">
+        <div class="nd-container">
+            <p>© {{ date('Y') }} {{ config('app.name') }}. Bảo lưu mọi quyền.</p>
+        </div>
     </div>
 </footer>

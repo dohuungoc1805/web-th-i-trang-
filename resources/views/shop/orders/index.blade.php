@@ -1,35 +1,34 @@
 @extends('layouts.shop')
 
-@section('title', 'My orders')
+@section('title', 'Đơn mua — '.config('app.name'))
 
 @section('content')
-    <div class="mx-auto max-w-3xl space-y-6">
-        <div>
-            <h1 class="text-2xl font-bold text-stone-900">My orders</h1>
-            <p class="mt-1 text-sm text-stone-500">Track purchases and delivery status.</p>
-        </div>
+    <div class="nd-shop-page-head">
+        <h1 class="nd-shop-page-title">Danh sách đơn mua</h1>
+        <p class="nd-shop-page-lead">Theo dõi đơn đã đặt, trạng thái giao hàng và xem chi tiết sản phẩm đã mua.</p>
+    </div>
 
-        <div class="space-y-3">
-            @forelse($orders as $o)
-                <a href="{{ route('orders.show', $o) }}" class="flex flex-col gap-2 rounded-xl border border-stone-200 bg-white p-4 shadow-sm transition hover:border-orange-200 hover:shadow-md sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                        <span class="font-semibold text-stone-900">{{ $o->order_number }}</span>
-                        <p class="mt-1 text-sm text-stone-500">{{ $o->created_at?->format('M j, Y · H:i') }}</p>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-3 text-sm">
-                        <span class="inline-flex rounded-full bg-stone-100 px-2.5 py-0.5 font-medium capitalize text-stone-700">{{ $o->status }}</span>
-                        <span class="font-semibold text-orange-600">{{ number_format((float) $o->total, 0, ',', '.') }} ₫</span>
-                    </div>
-                </a>
-            @empty
-                <div class="rounded-xl border border-dashed border-stone-300 bg-white p-10 text-center text-stone-500">
-                    No orders yet. <a href="{{ route('products.index') }}" class="font-medium text-orange-600 hover:underline">Start shopping</a>
+    <div class="mx-auto max-w-3xl space-y-4">
+        @forelse($orders as $o)
+            <a href="{{ route('orders.show', $o) }}" class="shop-shell flex flex-col gap-3 p-4 transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-card-lg)] sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <span class="font-bold text-[color:var(--primary)]">{{ $o->order_number }}</span>
+                    <p class="mt-1 text-sm text-[color:var(--text-muted)]">{{ $o->created_at?->format('d/m/Y H:i') }}</p>
+                    <p class="mt-0.5 text-xs text-[color:var(--text-muted)]">{{ $o->items_count }} sản phẩm trong đơn</p>
                 </div>
-            @endforelse
-        </div>
+                <div class="flex flex-wrap items-center gap-3 text-sm">
+                    <span class="inline-flex rounded-full bg-[#f7f7f9] px-3 py-1 font-medium text-[color:var(--primary)]">{{ $o->statusEnum()?->label() ?? $o->status }}</span>
+                    <span class="font-bold text-[color:var(--accent)]">{{ number_format((float) $o->total, 0, ',', '.') }} ₫</span>
+                </div>
+            </a>
+        @empty
+            <div class="shop-shell p-10 text-center text-[color:var(--text-muted)]">
+                Chưa có đơn mua. <a href="{{ route('products.index') }}" class="font-semibold text-[color:var(--accent)] hover:underline">Bắt đầu mua sắm</a>
+            </div>
+        @endforelse
 
         @if($orders->hasPages())
-            <div class="pt-2">{{ $orders->links() }}</div>
+            <div class="pt-4">{{ $orders->links() }}</div>
         @endif
     </div>
 @endsection

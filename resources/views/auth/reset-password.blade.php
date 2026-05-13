@@ -1,6 +1,6 @@
 <x-guest-layout>
     <div class="mb-6">
-        <h1 class="shop-heading text-3xl font-semibold text-[color:var(--brand)]">Choose new password</h1>
+        <h1 class="shop-heading text-3xl font-semibold text-[color:var(--brand)]">Mật khẩu mới</h1>
         <p class="mt-2 text-sm text-[color:var(--text-muted)]">Set a strong password to keep your account secure.</p>
     </div>
 

@@ -16,6 +16,7 @@ Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->name('admin.'
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
     Route::resource('categories', CategoryController::class)->except(['show']);
+    Route::get('products/quick-search', [ProductController::class, 'quickSearch'])->name('products.quick-search');
     Route::resource('products', ProductController::class)->except(['show']);
     Route::resource('coupons', CouponController::class)->except(['show']);
     Route::resource('banners', BannerController::class)->except(['show']);

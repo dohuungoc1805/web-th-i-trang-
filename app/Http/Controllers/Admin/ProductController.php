@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\ProductVariant;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -20,12 +21,46 @@ class ProductController extends Controller
     {
         $q = Product::query()->with('category');
         if ($request->filled('q')) {
-            $s = $request->string('q');
-            $q->where('name', 'like', '%'.$s.'%');
+            $term = trim((string) $request->query('q', ''));
+            if ($term !== '') {
+                $like = '%'.addcslashes($term, '%_\\').'%';
+                $q->where(function ($sub) use ($like) {
+                    $sub->where('name', 'like', $like)
+                        ->orWhere('sku', 'like', $like);
+                });
+            }
         }
         $products = $q->latest()->paginate(20)->withQueryString();
 
         return view('admin.products.index', compact('products'));
+    }
+
+    public function quickSearch(Request $request): JsonResponse
+    {
+        $request->validate([
+            'q' => 'nullable|string|max:120',
+        ]);
+        $term = trim((string) $request->query('q', ''));
+        $query = Product::query()
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->limit(30);
+
+        if ($term !== '') {
+            $like = '%'.addcslashes($term, '%_\\').'%';
+            $query->where(function ($sub) use ($like) {
+                $sub->where('name', 'like', $like)
+                    ->orWhere('sku', 'like', $like);
+            });
+        }
+
+        $rows = $query->get(['id', 'name', 'slug'])->map(fn (Product $p) => [
+            'id' => $p->id,
+            'name' => $p->name,
+            'slug' => $p->slug,
+        ]);
+
+        return response()->json(['data' => $rows]);
     }
 
     public function create(): View
@@ -71,7 +106,7 @@ class ProductController extends Controller
             }
         });
 
-        return redirect()->route('admin.products.index')->with('status', 'Product created.');
+        return redirect()->route('admin.products.index')->with('status', 'Đã tạo sản phẩm.');
     }
 
     public function edit(Product $product): View
@@ -85,6 +120,8 @@ class ProductController extends Controller
     public function update(Request $request, Product $product): RedirectResponse
     {
         $data = $this->validateProduct($request, $product->id, false);
+        $data['slug'] = $this->uniqueSlug($data['name'], $product->id);
+        $oldMainImage = $product->main_image;
         if ($request->hasFile('image')) {
             $data['main_image'] = $request->file('image')->store('products', 'public');
         }
@@ -96,8 +133,11 @@ class ProductController extends Controller
         if (! isset($data['main_image'])) {
             unset($data['main_image']);
         }
-        DB::transaction(function () use ($request, $product, $data, $variants) {
+        DB::transaction(function () use ($request, $product, $data, $variants, $oldMainImage) {
             $product->update($data);
+            if (isset($data['main_image']) && $oldMainImage && ! preg_match('#^https?://#i', (string) $oldMainImage)) {
+                Storage::disk('public')->delete($oldMainImage);
+            }
             $product->variants()->delete();
             foreach ($variants as $v) {
                 ProductVariant::query()->create([
@@ -122,7 +162,7 @@ class ProductController extends Controller
             }
         });
 
-        return redirect()->route('admin.products.index')->with('status', 'Product updated.');
+        return redirect()->route('admin.products.index')->with('status', 'Đã cập nhật sản phẩm.');
     }
 
     public function destroy(Product $product): RedirectResponse
@@ -137,11 +177,14 @@ class ProductController extends Controller
             $product->delete();
         });
 
-        return redirect()->route('admin.products.index')->with('status', 'Product deleted.');
+        return redirect()->route('admin.products.index')->with('status', 'Đã xóa sản phẩm.');
     }
 
     private function validateProduct(Request $request, ?int $productId = null, bool $requireImage = false): array
     {
+        $this->compactVariantRows($request);
+        $this->normalizeProductNumericInputs($request);
+
         $rules = [
             'category_id' => 'required|exists:categories,id',
             'name' => 'required|string|max:255',
@@ -150,6 +193,9 @@ class ProductController extends Controller
             'compare_price' => 'nullable|numeric|min:0',
             'sku' => 'nullable|string|max:64',
             'is_featured' => 'boolean',
+            'is_hot' => 'boolean',
+            'is_on_sale' => 'boolean',
+            'is_new' => 'boolean',
             'is_active' => 'boolean',
             'image' => ($requireImage ? 'required' : 'nullable').'|image|max:4096',
             'gallery.*' => 'nullable|image|max:4096',
@@ -162,9 +208,57 @@ class ProductController extends Controller
         ];
         $data = $request->validate($rules);
         $data['is_featured'] = $request->boolean('is_featured');
-        $data['is_active'] = $request->boolean('is_active', true);
+        $data['is_hot'] = $request->boolean('is_hot');
+        $data['is_on_sale'] = $request->boolean('is_on_sale');
+        $data['is_new'] = $request->boolean('is_new');
+        $data['is_active'] = $request->boolean('is_active');
 
         return $data;
+    }
+
+    private function compactVariantRows(Request $request): void
+    {
+        $variants = $request->input('variants', []);
+        if (! is_array($variants)) {
+            $request->merge(['variants' => []]);
+
+            return;
+        }
+        $kept = [];
+        foreach ($variants as $row) {
+            if (! is_array($row)) {
+                continue;
+            }
+            $size = trim((string) ($row['size'] ?? ''));
+            $color = trim((string) ($row['color'] ?? ''));
+            if ($size === '' || $color === '') {
+                continue;
+            }
+            $row['size'] = $size;
+            $row['color'] = $color;
+            $kept[] = $row;
+        }
+        $request->merge(['variants' => array_values($kept)]);
+    }
+
+    private function normalizeProductNumericInputs(Request $request): void
+    {
+        if ($request->input('compare_price') === '' || $request->input('compare_price') === null) {
+            $request->merge(['compare_price' => null]);
+        }
+        $variants = $request->input('variants', []);
+        if (! is_array($variants)) {
+            return;
+        }
+        foreach ($variants as $i => $row) {
+            if (! is_array($row)) {
+                continue;
+            }
+            if (($row['price'] ?? null) === '') {
+                $variants[$i]['price'] = null;
+            }
+        }
+        $request->merge(['variants' => $variants]);
     }
 
     private function uniqueSlug(string $name, ?int $ignoreId = null): string

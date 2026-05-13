@@ -31,7 +31,7 @@ class CategoryController extends Controller
         $data['slug'] = $this->uniqueSlug($data['name']);
         Category::query()->create($data);
 
-        return redirect()->route('admin.categories.index')->with('status', 'Category created.');
+        return redirect()->route('admin.categories.index')->with('status', 'Đã tạo danh mục.');
     }
 
     public function edit(Category $category): View
@@ -47,7 +47,7 @@ class CategoryController extends Controller
         $data['slug'] = $this->uniqueSlug($data['name'], $category->id);
         $category->update($data);
 
-        return redirect()->route('admin.categories.index')->with('status', 'Category updated.');
+        return redirect()->route('admin.categories.index')->with('status', 'Đã cập nhật danh mục.');
     }
 
     public function destroy(Category $category): RedirectResponse
@@ -57,7 +57,7 @@ class CategoryController extends Controller
         }
         $category->delete();
 
-        return redirect()->route('admin.categories.index')->with('status', 'Category deleted.');
+        return redirect()->route('admin.categories.index')->with('status', 'Đã xóa danh mục.');
     }
 
     private function validateData(Request $request): array

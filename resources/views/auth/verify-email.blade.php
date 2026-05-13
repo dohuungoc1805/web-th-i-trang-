@@ -1,6 +1,6 @@
 <x-guest-layout>
     <div class="mb-6">
-        <h1 class="shop-heading text-3xl font-semibold text-[color:var(--brand)]">Verify email</h1>
+        <h1 class="shop-heading text-3xl font-semibold text-[color:var(--brand)]">Xác minh email</h1>
     </div>
     <div class="mb-4 text-sm text-[color:var(--text-muted)]">
         {{ __('Thanks for signing up! Before getting started, could you verify your email address by clicking on the link we just emailed to you? If you didn\'t receive the email, we will gladly send you another.') }}

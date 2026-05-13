@@ -1,29 +1,16 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="shop-heading text-3xl font-semibold leading-tight text-[color:var(--brand)]">
-            {{ __('Profile') }}
-        </h2>
-    </x-slot>
+@extends('layouts.shop')
 
-    <div class="py-2">
-        <div class="space-y-6">
-            <div class="border border-[color:var(--line-soft)] bg-[color:var(--surface)] p-4 sm:p-8">
-                <div class="max-w-xl">
-                    @include('profile.partials.update-profile-information-form')
-                </div>
-            </div>
+@section('title', 'Tài khoản — '.config('app.name'))
 
-            <div class="border border-[color:var(--line-soft)] bg-[color:var(--surface)] p-4 sm:p-8">
-                <div class="max-w-xl">
-                    @include('profile.partials.update-password-form')
-                </div>
-            </div>
-
-            <div class="border border-[color:var(--line-soft)] bg-[color:var(--surface)] p-4 sm:p-8">
-                <div class="max-w-xl">
-                    @include('profile.partials.delete-user-form')
-                </div>
-            </div>
-        </div>
+@section('content')
+    <div class="nd-shop-page-head">
+        <h1 class="nd-shop-page-title">Tài khoản</h1>
+        <p class="nd-shop-page-lead">Cập nhật thông tin cá nhân, mật khẩu và quản lý tài khoản của bạn.</p>
     </div>
-</x-app-layout>
+
+    <div class="mx-auto max-w-2xl space-y-8">
+        @include('profile.partials.update-profile-information-form')
+        @include('profile.partials.update-password-form')
+        @include('profile.partials.delete-user-form')
+    </div>
+@endsection

@@ -1,31 +1,32 @@
 @extends('layouts.shop')
 
-@section('title', $order->order_number)
+@section('title', $order->order_number.' — '.config('app.name'))
 
 @section('content')
-    <a href="{{ route('orders.index') }}" class="text-sm text-stone-600 hover:underline">&larr; Orders</a>
-    <h1 class="text-2xl font-semibold mt-2">{{ $order->order_number }}</h1>
-    <p class="text-stone-600">Status: <strong>{{ ucfirst($order->status) }}</strong>
-        @if($order->tracking_number) — tracking: {{ $order->tracking_number }}@endif
+    <a href="{{ route('purchases.index') }}" class="text-sm font-medium text-[color:var(--accent)] hover:underline">&larr; Danh sách đơn mua</a>
+    <h1 class="shop-heading mt-3 text-2xl font-bold text-[color:var(--primary)]">{{ $order->order_number }}</h1>
+    <p class="mt-2 text-[color:var(--text-muted)]">
+        Trạng thái: <strong class="text-[color:var(--primary)]">{{ $order->statusEnum()?->label() ?? $order->status }}</strong>
+        @if($order->tracking_number) — Mã vận đơn: {{ $order->tracking_number }}@endif
     </p>
-    <div class="mt-4 border rounded p-4 bg-white text-sm space-y-1">
-        <p>{{ $order->recipient_name }} — {{ $order->phone }}</p>
+    <div class="shop-shell mt-6 space-y-1 p-4 text-sm">
+        <p class="text-[color:var(--primary)]">{{ $order->recipient_name }} — {{ $order->phone }}</p>
         <p>{{ $order->line1 }}@if($order->line2), {{ $order->line2 }}@endif</p>
         <p>{{ $order->city }} {{ $order->postal_code }} {{ $order->country }}</p>
     </div>
-    <h2 class="font-medium mt-6">Items</h2>
-    <ul class="divide-y border rounded bg-white">
+    <h2 class="mt-8 font-semibold text-[color:var(--primary)]">Sản phẩm</h2>
+    <ul class="shop-shell mt-2 divide-y divide-[color:var(--line-soft)]">
         @foreach($order->items as $i)
-            <li class="p-3 flex justify-between text-sm">
+            <li class="flex justify-between gap-4 p-4 text-sm">
                 <span>{{ $i->name }} @if($i->size) ({{ $i->size }} / {{ $i->color }}) @endif × {{ $i->quantity }}</span>
-                <span>{{ number_format((float)$i->line_total,0,',','.') }}</span>
+                <span class="shrink-0 font-semibold text-[color:var(--accent)]">{{ number_format((float) $i->line_total, 0, ',', '.') }} ₫</span>
             </li>
         @endforeach
     </ul>
-    <p class="text-right mt-2 font-medium">Total: {{ number_format((float)$order->total,0,',','.') }} VND (COD)</p>
-    @if($order->status==='pending' || $order->status==='processing')
-    <form method="post" action="{{ route('orders.cancel', $order) }}">@csrf
-        <button class="text-red-600 text-sm mt-4 hover:underline" type="submit" onclick="return confirm('Cancel this order?')">Cancel order</button>
-    </form>
+    <p class="mt-4 text-right text-lg font-bold text-[color:var(--primary)]">Tổng cộng: {{ number_format((float) $order->total, 0, ',', '.') }} ₫ (COD)</p>
+    @if($order->status === 'pending' || $order->status === 'processing')
+        <form method="post" action="{{ route('orders.cancel', $order) }}" class="mt-6">@csrf
+            <button class="text-sm font-semibold text-red-600 hover:underline" type="submit" onclick="return confirm('Bạn có chắc muốn hủy đơn hàng này?')">Hủy đơn hàng</button>
+        </form>
     @endif
 @endsection

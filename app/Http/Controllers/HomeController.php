@@ -11,7 +11,7 @@ class HomeController extends Controller
 {
     public function __invoke(): View
     {
-        $banners = Banner::query()->visible()->orderBy('sort_order')->take(8)->get();
+        $banners = Banner::query()->visible()->with(['product.images'])->orderBy('sort_order')->take(8)->get();
 
         $parentCategories = Category::query()
             ->where('is_active', true)
@@ -30,6 +30,7 @@ class HomeController extends Controller
 
         $newArrivals = Product::query()
             ->active()
+            ->where('is_new', true)
             ->with('category')
             ->latest('id')
             ->take(12)

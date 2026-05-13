@@ -21,7 +21,7 @@ class ReviewModerationController extends Controller
         $review->update(['is_approved' => true]);
         $review->product->recalculateReviewStats();
 
-        return back()->with('status', 'Review approved.');
+        return back()->with('status', 'Đã duyệt đánh giá.');
     }
 
     public function reject(Review $review): RedirectResponse
@@ -30,6 +30,6 @@ class ReviewModerationController extends Controller
         $review->delete();
         $product->recalculateReviewStats();
 
-        return back()->with('status', 'Review rejected.');
+        return back()->with('status', 'Đã từ chối đánh giá.');
     }
 }

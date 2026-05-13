@@ -16,7 +16,7 @@ class OrderController extends Controller
 
     public function index(): View
     {
-        $orders = auth()->user()->orders()->latest()->paginate(10);
+        $orders = auth()->user()->orders()->withCount('items')->latest()->paginate(10);
 
         return view('shop.orders.index', compact('orders'));
     }
@@ -38,7 +38,7 @@ class OrderController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
-        return back()->with('status', 'Order cancelled.');
+        return back()->with('status', 'Đơn hàng đã được hủy.');
     }
 
     private function authorizeOrder(Order $order): void

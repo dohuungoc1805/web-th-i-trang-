@@ -1,6 +1,6 @@
 <x-guest-layout>
     <div class="mb-6">
-        <h1 class="shop-heading text-3xl font-semibold text-[color:var(--brand)]">Reset password</h1>
+        <h1 class="shop-heading text-3xl font-semibold text-[color:var(--brand)]">Đặt lại mật khẩu</h1>
         <p class="mt-2 text-sm text-[color:var(--text-muted)]">
             {{ __('Enter your email and we will send you a password reset link.') }}
         </p>
