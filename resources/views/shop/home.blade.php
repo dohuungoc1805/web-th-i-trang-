@@ -4,14 +4,16 @@
 
 @section('content')
     @php
+        $heroBgPath = '/images/shop/hero.png';
+
         $heroSlides = $banners->isEmpty()
             ? [[
                 'title' => 'Phong cách định nghĩa bạn',
                 'sub' => 'BST mới',
                 'link' => route('products.index'),
-                'img' => asset('images/shop/hero.png'),
+                'img' => $heroBgPath,
             ]]
-            : $banners->map(function ($b) {
+            : $banners->map(function ($b) use ($heroBgPath) {
                 $product = $b->product_id ? $b->product : null;
 
                 return [
@@ -20,11 +22,14 @@
                     'link' => $product
                         ? route('products.show', $product->slug)
                         : ($b->link_url ?: route('products.index')),
-                    'img' => $b->imagePublicUrl(),
+                    'img' => $heroBgPath,
                 ];
             })->values()->all();
 
         $categoryImageFor = static function ($category) {
+            if ($category->image_path) {
+                return $category->imagePublicUrl();
+            }
             $slug = \Illuminate\Support\Str::lower($category->slug);
             $name = \Illuminate\Support\Str::lower($category->name);
             if (\Illuminate\Support\Str::contains($slug, 'women') || \Illuminate\Support\Str::contains($slug, 'nu') || \Illuminate\Support\Str::contains($name, 'nữ')) {
@@ -33,6 +38,7 @@
             if (\Illuminate\Support\Str::contains($slug, 'men') || (\Illuminate\Support\Str::contains($slug, 'nam') && ! \Illuminate\Support\Str::contains($slug, 'women')) || \Illuminate\Support\Str::contains($name, 'nam')) {
                 return asset('images/shop/cat_men.png');
             }
+
             return null;
         };
 
@@ -93,13 +99,12 @@
     {{-- Hero (full width) --}}
     <section class="nd-home-bleed mb-0" aria-label="Banner chính">
         <div
-            class="relative min-h-[min(82vh,880px)] min-h-[440px] overflow-hidden bg-[color:var(--primary)]"
+            class="relative isolate w-full min-h-[max(480px,82svh)] max-h-[min(960px,92svh)] overflow-hidden bg-gradient-to-br from-[#1a1a2e] via-[#24304d] to-[#16213e]"
             x-data="{
                 slides: {{ \Illuminate\Support\Js::from($heroSlides) }},
                 i: 0,
                 get n() { return this.slides.length },
                 next() { this.i = (this.i + 1) % this.n },
-                prev() { this.i = (this.i - 1 + this.n) % this.n },
                 go(to) { this.i = to },
                 timer: null,
                 start() {
@@ -111,11 +116,36 @@
             @mouseenter="clearInterval(timer)"
             @mouseleave="start()"
         >
-            <a :href="slides[i].link" class="absolute inset-0 block">
-                <img :src="slides[i].img" :alt="slides[i].title" class="h-full w-full object-cover object-center transition-opacity duration-500" loading="eager" />
-                <div class="nd-hero-overlay absolute inset-0"></div>
-            </a>
-            <div class="pointer-events-none absolute inset-0 z-[1] flex flex-col justify-center nd-container py-16 text-white">
+            @foreach($heroSlides as $idx => $slide)
+                <div
+                    class="absolute inset-0 transition-opacity duration-500 ease-out {{ $idx === 0 ? 'z-[1] opacity-100' : 'z-0 opacity-0 pointer-events-none' }}"
+                    x-bind:class="{
+                        'z-[1] opacity-100': i === {{ $idx }},
+                        'z-0 opacity-0 pointer-events-none': i !== {{ $idx }},
+                    }"
+                >
+                    <a href="{{ $slide['link'] }}" class="absolute inset-0 block">
+                        <div
+                            class="nd-hero-bg absolute inset-0 bg-cover bg-top bg-no-repeat"
+                            style="background-image: url({{ json_encode($slide['img']) }});"
+                            aria-hidden="true"
+                        ></div>
+                        <img
+                            src="{{ $slide['img'] }}"
+                            alt="{{ e($slide['title']) }}"
+                            class="nd-hero-img absolute inset-0 z-[1] h-full w-full object-cover object-top"
+                            width="1600"
+                            height="900"
+                            loading="{{ $idx === 0 ? 'eager' : 'lazy' }}"
+                            decoding="async"
+                            fetchpriority="{{ $idx === 0 ? 'high' : 'low' }}"
+                            onerror="this.style.display='none'"
+                        />
+                        <div class="nd-hero-overlay pointer-events-none absolute inset-0 z-[2]"></div>
+                    </a>
+                </div>
+            @endforeach
+            <div class="pointer-events-none absolute inset-0 z-[2] flex flex-col justify-center nd-container py-16 text-white">
                 <p class="mb-3 text-xs font-semibold uppercase tracking-[0.35em] text-[color:var(--gold)] sm:text-sm" x-text="slides[i].sub"></p>
                 <h1 class="shop-heading mb-4 max-w-xl text-4xl font-bold leading-[1.12] text-white sm:text-5xl lg:max-w-2xl lg:text-6xl" x-text="slides[i].title"></h1>
                 <p class="mb-8 max-w-md text-sm text-white/85 sm:text-base">Khám phá bộ sưu tập với thiết kế tinh tế — chất liệu được chọn lọc cho phong cách hằng ngày.</p>
@@ -126,9 +156,7 @@
             </div>
 
             @if(count($heroSlides) > 1)
-                <button type="button" @click="prev()" class="absolute left-3 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-lg text-[color:var(--primary)] shadow-md transition hover:bg-white sm:left-5" aria-label="Slide trước">‹</button>
-                <button type="button" @click="next()" class="absolute right-3 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-lg text-[color:var(--primary)] shadow-md transition hover:bg-white sm:right-5" aria-label="Slide sau">›</button>
-                <div class="absolute bottom-5 left-0 right-0 z-10 flex justify-center gap-2">
+                <div class="absolute bottom-5 left-0 right-0 z-[3] flex justify-center gap-2">
                     @foreach($heroSlides as $idx => $_)
                         <button
                             type="button"

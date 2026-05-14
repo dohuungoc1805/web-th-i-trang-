@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -29,6 +30,9 @@ class CategoryController extends Controller
     {
         $data = $this->validateData($request);
         $data['slug'] = $this->uniqueSlug($data['name']);
+        $data['image_path'] = $request->hasFile('image')
+            ? $request->file('image')->store('categories', 'public')
+            : null;
         Category::query()->create($data);
 
         return redirect()->route('admin.categories.index')->with('status', 'Đã tạo danh mục.');
@@ -45,6 +49,12 @@ class CategoryController extends Controller
     {
         $data = $this->validateData($request);
         $data['slug'] = $this->uniqueSlug($data['name'], $category->id);
+        if ($request->hasFile('image')) {
+            $this->deleteStoredImage($category);
+            $data['image_path'] = $request->file('image')->store('categories', 'public');
+        } else {
+            unset($data['image_path']);
+        }
         $category->update($data);
 
         return redirect()->route('admin.categories.index')->with('status', 'Đã cập nhật danh mục.');
@@ -53,8 +63,9 @@ class CategoryController extends Controller
     public function destroy(Category $category): RedirectResponse
     {
         if ($category->products()->exists()) {
-            return back()->with('error', 'Cannot delete: products still in this category.');
+            return back()->with('error', 'Không xóa được: vẫn còn sản phẩm trong danh mục này.');
         }
+        $this->deleteStoredImage($category);
         $category->delete();
 
         return redirect()->route('admin.categories.index')->with('status', 'Đã xóa danh mục.');
@@ -62,12 +73,25 @@ class CategoryController extends Controller
 
     private function validateData(Request $request): array
     {
-        return $request->validate([
+        $data = $request->validate([
             'name' => 'required|string|max:120',
             'parent_id' => 'nullable|exists:categories,id',
             'position' => 'integer|min:0',
-            'is_active' => 'boolean',
+            'is_active' => 'nullable|boolean',
+            'image' => 'nullable|image|max:4096',
         ]);
+        $data['is_active'] = $request->boolean('is_active');
+        unset($data['image']);
+
+        return $data;
+    }
+
+    private function deleteStoredImage(Category $category): void
+    {
+        $path = $category->image_path;
+        if ($path && ! preg_match('#^https?://#i', (string) $path)) {
+            Storage::disk('public')->delete($path);
+        }
     }
 
     private function uniqueSlug(string $name, ?int $ignoreId = null): string

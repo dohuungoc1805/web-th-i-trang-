@@ -11,13 +11,7 @@
         </div>
     </div>
     <div class="nd-container flex flex-wrap items-center justify-between gap-3 overflow-visible py-3 sm:flex-nowrap sm:py-3.5">
-        <a href="{{ route('home') }}" class="flex shrink-0 items-center gap-2.5">
-            <span class="nd-logo-mark" aria-hidden="true">{{ strtoupper(\Illuminate\Support\Str::substr(config('app.name', 'ND'), 0, 2)) }}</span>
-            <div class="nd-logo-text leading-tight">
-                <strong>{{ strtoupper(\Illuminate\Support\Str::limit(config('app.name', 'Shop'), 14, '')) }}</strong>
-                <small>Thời trang</small>
-            </div>
-        </a>
+        <x-shop-brand-logo />
 
         <nav
             class="order-last flex w-full basis-full flex-col gap-3 pt-2 sm:order-none sm:flex sm:w-auto sm:basis-auto sm:flex-row sm:items-center sm:gap-6 sm:pt-0"

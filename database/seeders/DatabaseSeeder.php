@@ -16,7 +16,7 @@ class DatabaseSeeder extends Seeder
         User::query()->updateOrCreate(
             ['email' => 'admin@example.com'],
             [
-                'name' => 'Admin',
+                'name' => 'Quản trị viên',
                 'password' => Hash::make('password'),
                 'is_admin' => true,
                 'is_blocked' => false,
@@ -27,9 +27,9 @@ class DatabaseSeeder extends Seeder
         User::query()->updateOrCreate(
             ['email' => 'customer@example.com'],
             [
-                'name' => 'Customer',
+                'name' => 'Khách hàng mẫu',
                 'password' => Hash::make('password'),
-                'phone' => '0900000000',
+                'phone' => '0901234567',
                 'is_admin' => false,
                 'email_verified_at' => now(),
             ]

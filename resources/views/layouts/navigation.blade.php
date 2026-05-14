@@ -6,7 +6,7 @@
                 <!-- Logo -->
                 <div class="shrink-0 flex items-center">
                     <a href="{{ route('dashboard') }}">
-                        <span class="shop-heading text-2xl font-semibold text-[color:var(--brand)]">Fashion Mall</span>
+                        <span class="shop-heading text-2xl font-semibold text-[color:var(--brand)]">{{ config('app.name') }}</span>
                     </a>
                 </div>
 

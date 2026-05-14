@@ -10,7 +10,7 @@
             <a href="{{ route('admin.categories.index') }}" class="admin-btn-outline shrink-0">← Danh sách</a>
         </div>
         <div class="admin-card space-y-4">
-            <form method="post" action="{{ route('admin.categories.update', $category) }}" class="space-y-4">@csrf @method('PUT')
+            <form method="post" action="{{ route('admin.categories.update', $category) }}" enctype="multipart/form-data" class="space-y-4">@csrf @method('PUT')
                 <div>
                     <label class="admin-label" for="name">Tên</label>
                     <input id="name" name="name" class="admin-input" required value="{{ old('name', $category->name) }}" />
@@ -21,6 +21,15 @@
                         <option value="">— Không —</option>
                         @foreach($parents as $p)<option value="{{ $p->id }}" @selected($category->parent_id==$p->id)>{{ $p->name }}</option>@endforeach
                     </select>
+                </div>
+                <div>
+                    <label class="admin-label" for="image">Ảnh danh mục</label>
+                    @if($category->image_path)
+                        <p class="mb-2 text-xs text-slate-500">Ảnh hiện tại:</p>
+                        <img src="{{ $category->imagePublicUrl() }}" alt="" class="mb-3 h-24 w-40 max-w-full rounded-lg border border-slate-200 object-cover" />
+                    @endif
+                    <input id="image" name="image" type="file" accept="image/*" class="w-full text-xs file:mr-3 file:rounded-md file:border-0 file:bg-orange-50 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-orange-800 hover:file:bg-orange-100" />
+                    <p class="mt-1 text-xs text-slate-500">Để trống nếu giữ nguyên ảnh.</p>
                 </div>
                 <div>
                     <label class="admin-label" for="position">Thứ tự</label>

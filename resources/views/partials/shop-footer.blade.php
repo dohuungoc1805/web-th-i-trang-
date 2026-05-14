@@ -13,13 +13,7 @@
 <footer class="nd-footer mt-auto">
     <div class="nd-footer-grid">
         <div>
-            <a href="{{ route('home') }}" class="mb-4 flex items-center gap-2.5">
-                <span class="nd-logo-mark bg-[color:var(--accent)]">{{ strtoupper(\Illuminate\Support\Str::substr(config('app.name', 'ND'), 0, 2)) }}</span>
-                <div class="nd-logo-text leading-tight">
-                    <strong class="text-white">{{ strtoupper(\Illuminate\Support\Str::limit(config('app.name', 'Shop'), 14, '')) }}</strong>
-                    <small class="text-white/70">Thời trang</small>
-                </div>
-            </a>
+            <x-shop-brand-logo variant="footer" class="mb-4" />
             <p class="text-sm leading-relaxed opacity-80">Thời trang nam nữ — phong cách hiện đại, chất liệu được chọn lọc và trải nghiệm mua sắm trực tuyến thuận tiện.</p>
         </div>
         <div class="nd-footer-col">

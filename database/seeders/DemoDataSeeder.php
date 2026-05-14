@@ -39,13 +39,13 @@ class DemoDataSeeder extends Seeder
         Address::query()->updateOrCreate(
             [
                 'user_id' => $customer->id,
-                'line1' => '123 Seed Street',
+                'line1' => '123 Đường Nguyễn Huệ',
             ],
             [
-                'full_name' => 'Customer',
-                'phone' => '0900000000',
-                'line2' => 'District 1',
-                'city' => 'Ho Chi Minh City',
+                'full_name' => 'Khách hàng mẫu',
+                'phone' => '0901234567',
+                'line2' => 'Phường Bến Nghé',
+                'city' => 'Thành phố Hồ Chí Minh',
                 'state' => null,
                 'postal_code' => '700000',
                 'country' => 'VN',
@@ -56,13 +56,13 @@ class DemoDataSeeder extends Seeder
         $variantShirt = ProductVariant::query()
             ->where('product_id', $shirt->id)
             ->where('size', 'M')
-            ->where('color', 'White')
+            ->where('color', 'Trắng')
             ->firstOrFail();
 
         $variantDress = ProductVariant::query()
             ->where('product_id', $dress->id)
             ->where('size', 'S')
-            ->where('color', 'Black')
+            ->where('color', 'Đen')
             ->firstOrFail();
 
         $coupon = Coupon::query()->where('code', 'WELCOME10')->first();
@@ -87,11 +87,11 @@ class DemoDataSeeder extends Seeder
                 'total' => $total,
                 'coupon_id' => $coupon?->id,
                 'coupon_code' => $coupon?->code,
-                'recipient_name' => 'Customer',
-                'phone' => '0900000000',
-                'line1' => '123 Seed Street',
-                'line2' => 'District 1',
-                'city' => 'Ho Chi Minh City',
+                'recipient_name' => 'Khách hàng mẫu',
+                'phone' => '0901234567',
+                'line1' => '123 Đường Nguyễn Huệ',
+                'line2' => 'Phường Bến Nghé',
+                'city' => 'Thành phố Hồ Chí Minh',
                 'state' => null,
                 'postal_code' => '700000',
                 'country' => 'VN',
@@ -122,7 +122,7 @@ class DemoDataSeeder extends Seeder
             [
                 'order_id' => $order->id,
                 'rating' => 5,
-                'comment' => 'Comfortable fabric and accurate sizing.',
+                'comment' => 'Vải mát, form chuẩn size, giao hàng nhanh. Rất hài lòng!',
                 'is_approved' => true,
             ]
         );

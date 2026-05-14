@@ -17,84 +17,106 @@ class CatalogSeeder extends Seeder
         Storage::disk('public')->put('seed/px.png', $png);
 
         $roots = [
-            ['Nữ', 'women', 1],
-            ['Nam', 'men', 2],
-            ['Trẻ em', 'kids', 3],
-            ['Giày & túi', 'shoes-bags', 4],
-            ['Làm đẹp', 'beauty', 5],
+            ['name' => 'Thời trang nữ', 'slug' => 'women', 'position' => 1, 'image_path' => '/images/shop/cat_women.png'],
+            ['name' => 'Thời trang nam', 'slug' => 'men', 'position' => 2, 'image_path' => '/images/shop/cat_men.png'],
+            ['name' => 'Trẻ em', 'slug' => 'kids', 'position' => 3, 'image_path' => null],
+            ['name' => 'Giày dép & túi xách', 'slug' => 'shoes-bags', 'position' => 4, 'image_path' => null],
+            ['name' => 'Làm đẹp', 'slug' => 'beauty', 'position' => 5, 'image_path' => null],
         ];
+
         $rootsBySlug = [];
-        foreach ($roots as [$name, $slug, $pos]) {
-            $rootsBySlug[$slug] = Category::query()->updateOrCreate(
-                ['slug' => $slug],
-                ['name' => $name, 'parent_id' => null, 'position' => $pos, 'is_active' => true]
+        foreach ($roots as $row) {
+            $rootsBySlug[$row['slug']] = Category::query()->updateOrCreate(
+                ['slug' => $row['slug']],
+                [
+                    'name' => $row['name'],
+                    'image_path' => $row['image_path'],
+                    'parent_id' => null,
+                    'position' => $row['position'],
+                    'is_active' => true,
+                ]
             );
         }
 
         $children = [
             'women' => [
-                ['Váy đầm', 'women-dresses', 1],
-                ['Áo & thun', 'women-tops', 2],
-                ['Quần', 'women-bottoms', 3],
+                ['name' => 'Váy & đầm', 'slug' => 'women-dresses', 'position' => 1],
+                ['name' => 'Áo & áo thun', 'slug' => 'women-tops', 'position' => 2],
+                ['name' => 'Quần & chân váy', 'slug' => 'women-bottoms', 'position' => 3],
             ],
             'men' => [
-                ['Áo sơ mi', 'men-shirts', 1],
-                ['Quần & jean', 'men-pants', 2],
-                ['Áo khoác', 'men-jackets', 3],
+                ['name' => 'Áo sơ mi & polo', 'slug' => 'men-shirts', 'position' => 1],
+                ['name' => 'Quần & jean', 'slug' => 'men-pants', 'position' => 2],
+                ['name' => 'Áo khoác', 'slug' => 'men-jackets', 'position' => 3],
             ],
             'kids' => [
-                ['Bé trai', 'kids-boys', 1],
-                ['Bé gái', 'kids-girls', 2],
+                ['name' => 'Bé trai', 'slug' => 'kids-boys', 'position' => 1],
+                ['name' => 'Bé gái', 'slug' => 'kids-girls', 'position' => 2],
+            ],
+            'shoes-bags' => [
+                ['name' => 'Giày dép', 'slug' => 'giay-dep', 'position' => 1],
+                ['name' => 'Túi & balo', 'slug' => 'tui-va-balo', 'position' => 2],
+            ],
+            'beauty' => [
+                ['name' => 'Chăm sóc da', 'slug' => 'cham-soc-da', 'position' => 1],
+                ['name' => 'Chống nắng', 'slug' => 'chong-nang', 'position' => 2],
             ],
         ];
+
         $cats = $rootsBySlug;
         foreach ($children as $parentSlug => $rows) {
             $parent = $rootsBySlug[$parentSlug];
-            foreach ($rows as [$name, $slug, $pos]) {
-                $cats[$slug] = Category::query()->updateOrCreate(
-                    ['slug' => $slug],
-                    ['name' => $name, 'parent_id' => $parent->id, 'position' => $pos, 'is_active' => true]
+            foreach ($rows as $row) {
+                $cats[$row['slug']] = Category::query()->updateOrCreate(
+                    ['slug' => $row['slug']],
+                    [
+                        'name' => $row['name'],
+                        'image_path' => null,
+                        'parent_id' => $parent->id,
+                        'position' => $row['position'],
+                        'is_active' => true,
+                    ]
                 );
             }
         }
 
         $items = [
-            ['slug' => 'midi-dress', 'cat' => 'women-dresses', 'name' => 'Váy midi xếp ly', 'desc' => 'Dáng chữ A, thân có lót, khóa ẩn bên hông. Phù hợp công sở và dạo phố.', 'price' => 899000, 'compare' => 1190000, 'sku' => 'DR-101', 'feat' => true, 'img' => 'https://picsum.photos/seed/midi-dress/600/750'],
-            ['slug' => 'wrap-midi-dress', 'cat' => 'women-dresses', 'name' => 'Váy midi satin cổ chữ V', 'desc' => 'Thắt eo điều chỉnh được, vải satin nhẹ. Nên giặt khô.', 'price' => 759000, 'compare' => 990000, 'sku' => 'DR-204', 'feat' => true, 'img' => 'https://picsum.photos/seed/wrap-midi/600/750'],
-            ['slug' => 'shirt-dress-linen', 'cat' => 'women-dresses', 'name' => 'Váy sơ mi linen', 'desc' => 'Pha linen thoáng, có túi ngực, kèm thắt lưng.', 'price' => 649000, 'compare' => null, 'sku' => 'DR-310', 'feat' => false, 'img' => 'https://picsum.photos/seed/shirt-dress/600/750'],
-            ['slug' => 'knit-maxi-dress', 'cat' => 'women-dresses', 'name' => 'Váy maxi len gân', 'desc' => 'Len co giãn, xẻ tà nhẹ, giặt máy chế độ lạnh.', 'price' => 529000, 'compare' => 699000, 'sku' => 'DR-422', 'feat' => false, 'img' => 'https://picsum.photos/seed/knit-maxi/600/750'],
+            ['slug' => 'midi-dress', 'cat' => 'women-dresses', 'name' => 'Đầm midi xếp ly thanh lịch', 'desc' => 'Dáng chữ A, có lót trong, khóa ẩn bên hông. Phù hợp công sở và dạo phố cuối tuần.', 'price' => 899000, 'compare' => 1190000, 'sku' => 'DR-101', 'feat' => true, 'img' => 'https://picsum.photos/seed/midi-dress/600/750'],
+            ['slug' => 'wrap-midi-dress', 'cat' => 'women-dresses', 'name' => 'Đầm midi satin cổ chữ V', 'desc' => 'Thắt eo điều chỉnh được, vải satin mềm óng ánh. Nên giặt khô hoặc giặt tay nhẹ.', 'price' => 759000, 'compare' => 990000, 'sku' => 'DR-204', 'feat' => true, 'img' => 'https://picsum.photos/seed/wrap-midi/600/750'],
+            ['slug' => 'shirt-dress-linen', 'cat' => 'women-dresses', 'name' => 'Đầm sơ mi pha linen', 'desc' => 'Pha linen thoáng mát, có túi ngực, kèm thắt lưng cùng màu. Dễ phối sneaker hoặc sandal.', 'price' => 649000, 'compare' => null, 'sku' => 'DR-310', 'feat' => false, 'img' => 'https://picsum.photos/seed/shirt-dress/600/750'],
+            ['slug' => 'knit-maxi-dress', 'cat' => 'women-dresses', 'name' => 'Đầm maxi len gân dài', 'desc' => 'Len co giãn nhẹ, xẻ tà vừa phải, giặt máy chế độ len/lạnh.', 'price' => 529000, 'compare' => 699000, 'sku' => 'DR-422', 'feat' => false, 'img' => 'https://picsum.photos/seed/knit-maxi/600/750'],
 
-            ['slug' => 'cropped-cardigan', 'cat' => 'women-tops', 'name' => 'Áo len cardigan ngắn', 'desc' => 'Pha len mềm, nút ngọc trai, dáng crop.', 'price' => 459000, 'compare' => 599000, 'sku' => 'WT-011', 'feat' => true, 'img' => 'https://picsum.photos/seed/cardigan/600/750'],
-            ['slug' => 'graphic-tee-cotton', 'cat' => 'women-tops', 'name' => 'Áo thun cotton in họa tiết', 'desc' => 'Cotton 240gsm, vai rộng, wash vintage.', 'price' => 279000, 'compare' => null, 'sku' => 'WT-045', 'feat' => false, 'img' => 'https://picsum.photos/seed/graphic-tee/600/750'],
-            ['slug' => 'silk-camisole', 'cat' => 'women-tops', 'name' => 'Áo hai dây pha lụa', 'desc' => 'Dây điều chỉnh, viền ren cổ tinh tế.', 'price' => 349000, 'compare' => 449000, 'sku' => 'WT-088', 'feat' => false, 'img' => 'https://picsum.photos/seed/camisole/600/750'],
+            ['slug' => 'cropped-cardigan', 'cat' => 'women-tops', 'name' => 'Áo len cardigan crop', 'desc' => 'Pha len mềm, hàng nút ngọc trai, dáng ngắn vừa eo quần cạp cao.', 'price' => 459000, 'compare' => 599000, 'sku' => 'WT-011', 'feat' => true, 'img' => 'https://picsum.photos/seed/cardigan/600/750'],
+            ['slug' => 'graphic-tee-cotton', 'cat' => 'women-tops', 'name' => 'Áo thun cotton in họa tiết', 'desc' => 'Cotton 240gsm dày vừa, vai rộng, hiệu ứng wash vintage.', 'price' => 279000, 'compare' => null, 'sku' => 'WT-045', 'feat' => false, 'img' => 'https://picsum.photos/seed/graphic-tee/600/750'],
+            ['slug' => 'silk-camisole', 'cat' => 'women-tops', 'name' => 'Áo hai dây pha lụa', 'desc' => 'Dây điều chỉnh được, viền ren cổ tinh tế, mặc trong áo khoác hoặc riêng mùa hè.', 'price' => 349000, 'compare' => 449000, 'sku' => 'WT-088', 'feat' => false, 'img' => 'https://picsum.photos/seed/camisole/600/750'],
 
-            ['slug' => 'high-rise-skinny-jeans', 'cat' => 'women-bottoms', 'name' => 'Quần jean skinny cạp cao', 'desc' => 'Denim co giãn, dài tới mắt cá, túi năm.', 'price' => 619000, 'compare' => 799000, 'sku' => 'WB-120', 'feat' => true, 'img' => 'https://picsum.photos/seed/skinny-jeans-w/600/750'],
-            ['slug' => 'wide-leg-trousers', 'cat' => 'women-bottoms', 'name' => 'Quần ống rộng ly xếp', 'desc' => 'Vải dệt vừa, ly giữa, cúc cài.', 'price' => 589000, 'compare' => null, 'sku' => 'WB-205', 'feat' => false, 'img' => 'https://picsum.photos/seed/wide-trousers/600/750'],
+            ['slug' => 'high-rise-skinny-jeans', 'cat' => 'women-bottoms', 'name' => 'Quần jean skinny cạp cao', 'desc' => 'Denim co giãn, dài qua mắt cá chân, túi năm cổ điển.', 'price' => 619000, 'compare' => 799000, 'sku' => 'WB-120', 'feat' => true, 'img' => 'https://picsum.photos/seed/skinny-jeans-w/600/750'],
+            ['slug' => 'wide-leg-trousers', 'cat' => 'women-bottoms', 'name' => 'Quần ống rộng ly giữa', 'desc' => 'Vải dệt rũ nhẹ, ly giữa thanh lịch, cúc cài phía trước.', 'price' => 589000, 'compare' => null, 'sku' => 'WB-205', 'feat' => false, 'img' => 'https://picsum.photos/seed/wide-trousers/600/750'],
 
-            ['slug' => 'linen-shirt', 'cat' => 'men-shirts', 'name' => 'Áo sơ mi linen thường ngày', 'desc' => 'Pha linen nhẹ. Mẫu cao 180cm mặc M. Giặt máy nước lạnh.', 'price' => 599000, 'compare' => 799000, 'sku' => 'SH-001', 'feat' => true, 'img' => 'https://picsum.photos/seed/linen-shirt/600/750'],
-            ['slug' => 'oxford-shirt-white', 'cat' => 'men-shirts', 'name' => 'Áo sơ mi Oxford slim', 'desc' => 'Vải Oxford cotton cứng, cổ bẻ cài nút.', 'price' => 449000, 'compare' => null, 'sku' => 'SH-112', 'feat' => true, 'img' => 'https://picsum.photos/seed/oxford-shirt/600/750'],
-            ['slug' => 'flannel-shirt-check', 'cat' => 'men-shirts', 'name' => 'Áo flannel kẻ caro', 'desc' => 'Cotton brushed ấm, túi ngực, dáng thoải mái.', 'price' => 499000, 'compare' => 649000, 'sku' => 'SH-240', 'feat' => false, 'img' => 'https://picsum.photos/seed/flannel-shirt/600/750'],
-            ['slug' => 'polo-pique', 'cat' => 'men-shirts', 'name' => 'Áo polo piqué thể thao', 'desc' => 'Dệt piqué thấm mồ hôi, cổ và tay bo gân.', 'price' => 359000, 'compare' => null, 'sku' => 'SH-305', 'feat' => false, 'img' => 'https://picsum.photos/seed/polo-pique/600/750'],
+            ['slug' => 'linen-shirt', 'cat' => 'men-shirts', 'name' => 'Áo sơ mi linen hằng ngày', 'desc' => 'Pha linen nhẹ, thoáng khí. Mẫu cao 180cm mặc size M. Giặt máy nước lạnh.', 'price' => 599000, 'compare' => 799000, 'sku' => 'SH-001', 'feat' => true, 'img' => 'https://picsum.photos/seed/linen-shirt/600/750'],
+            ['slug' => 'oxford-shirt-white', 'cat' => 'men-shirts', 'name' => 'Áo sơ mi Oxford slim fit', 'desc' => 'Vải Oxford cotton đứng form, cổ bẻ cài nút, dễ ủi.', 'price' => 449000, 'compare' => null, 'sku' => 'SH-112', 'feat' => true, 'img' => 'https://picsum.photos/seed/oxford-shirt/600/750'],
+            ['slug' => 'flannel-shirt-check', 'cat' => 'men-shirts', 'name' => 'Áo flannel kẻ caro', 'desc' => 'Cotton brushed ấm, túi ngực, form vừa vặn không quá rộng.', 'price' => 499000, 'compare' => 649000, 'sku' => 'SH-240', 'feat' => false, 'img' => 'https://picsum.photos/seed/flannel-shirt/600/750'],
+            ['slug' => 'polo-pique', 'cat' => 'men-shirts', 'name' => 'Áo polo piqué thể thao', 'desc' => 'Dệt piqué thấm hút mồ hôi, bo cổ tay gân co giãn.', 'price' => 359000, 'compare' => null, 'sku' => 'SH-305', 'feat' => false, 'img' => 'https://picsum.photos/seed/polo-pique/600/750'],
 
-            ['slug' => 'cargo-pants-tech', 'cat' => 'men-pants', 'name' => 'Quần cargo kỹ thuật', 'desc' => 'Vỏ chống nước nhẹ, nhiều túi, khớp gối dễ cử động.', 'price' => 729000, 'compare' => 949000, 'sku' => 'MP-410', 'feat' => true, 'img' => 'https://picsum.photos/seed/cargo-pants/600/750'],
-            ['slug' => 'selvedge-jeans', 'cat' => 'men-pants', 'name' => 'Quần jean selvedge ống thẳng', 'desc' => 'Denim raw, ống thẳng, chỉ contrast.', 'price' => 899000, 'compare' => null, 'sku' => 'MP-520', 'feat' => false, 'img' => 'https://picsum.photos/seed/selvedge-jeans/600/750'],
+            ['slug' => 'cargo-pants-tech', 'cat' => 'men-pants', 'name' => 'Quần cargo kỹ thuật', 'desc' => 'Vỏ chống nước nhẹ, nhiều túi hộp, khớp gối dễ vận động.', 'price' => 729000, 'compare' => 949000, 'sku' => 'MP-410', 'feat' => true, 'img' => 'https://picsum.photos/seed/cargo-pants/600/750'],
+            ['slug' => 'selvedge-jeans', 'cat' => 'men-pants', 'name' => 'Quần jean selvedge ống thẳng', 'desc' => 'Denim raw cứng cáp, ống thẳng, đường chỉ contrast nổi bật.', 'price' => 899000, 'compare' => null, 'sku' => 'MP-520', 'feat' => false, 'img' => 'https://picsum.photos/seed/selvedge-jeans/600/750'],
 
-            ['slug' => 'wool-overcoat', 'cat' => 'men-jackets', 'name' => 'Áo khoác len một hàng nút', 'desc' => 'Pha len vừa, ve cổ chữ V, lót đầy đủ.', 'price' => 1890000, 'compare' => 2490000, 'sku' => 'MJ-601', 'feat' => true, 'img' => 'https://picsum.photos/seed/wool-coat/600/750'],
-            ['slug' => 'bomber-jacket-nylon', 'cat' => 'men-jackets', 'name' => 'Áo khoác bomber nylon', 'desc' => 'Đệm nhẹ, bo cổ tay gân, túi khóa kéo.', 'price' => 1090000, 'compare' => null, 'sku' => 'MJ-702', 'feat' => false, 'img' => 'https://picsum.photos/seed/bomber/600/750'],
+            ['slug' => 'wool-overcoat', 'cat' => 'men-jackets', 'name' => 'Áo khoác len một hàng nút', 'desc' => 'Pha len ấm, ve cổ chữ V, lót đầy đủ, phù hợp mùa se lạnh.', 'price' => 1890000, 'compare' => 2490000, 'sku' => 'MJ-601', 'feat' => true, 'img' => 'https://picsum.photos/seed/wool-coat/600/750'],
+            ['slug' => 'bomber-jacket-nylon', 'cat' => 'men-jackets', 'name' => 'Áo khoác bomber nylon', 'desc' => 'Đệm nhẹ, bo cổ tay gân, túi khóa kéo hai bên.', 'price' => 1090000, 'compare' => null, 'sku' => 'MJ-702', 'feat' => false, 'img' => 'https://picsum.photos/seed/bomber/600/750'],
 
-            ['slug' => 'kids-hoodie-fleece', 'cat' => 'kids-boys', 'name' => 'Áo hoodie nỉ bé trai', 'desc' => 'Ni chải mềm, túi kangaroo, cổ không mác gây ngứa.', 'price' => 259000, 'compare' => 329000, 'sku' => 'KB-801', 'feat' => true, 'img' => 'https://picsum.photos/seed/kids-hoodie/600/750'],
-            ['slug' => 'kids-chino-shorts', 'cat' => 'kids-boys', 'name' => 'Quần short kaki co giãn bé trai', 'desc' => 'Lưng chun dây rút, cotton stretch bền.', 'price' => 199000, 'compare' => null, 'sku' => 'KB-815', 'feat' => false, 'img' => 'https://picsum.photos/seed/kids-shorts/600/750'],
+            ['slug' => 'kids-hoodie-fleece', 'cat' => 'kids-boys', 'name' => 'Áo hoodie nỉ bé trai', 'desc' => 'Nỉ chải mềm, túi kangaroo, cổ không nhãn cứng gây ngứa da.', 'price' => 259000, 'compare' => 329000, 'sku' => 'KB-801', 'feat' => true, 'img' => 'https://picsum.photos/seed/kids-hoodie/600/750'],
+            ['slug' => 'kids-chino-shorts', 'cat' => 'kids-boys', 'name' => 'Quần short kaki co giãn bé trai', 'desc' => 'Lưng chun dây rút, cotton stretch bền giặt.', 'price' => 199000, 'compare' => null, 'sku' => 'KB-815', 'feat' => false, 'img' => 'https://picsum.photos/seed/kids-shorts/600/750'],
 
-            ['slug' => 'kids-tulle-skirt', 'cat' => 'kids-girls', 'name' => 'Chân váy tuần tiệc bé gái', 'desc' => 'Nhiều lớp tuần, lót mềm, lưng chun.', 'price' => 229000, 'compare' => 299000, 'sku' => 'KG-901', 'feat' => true, 'img' => 'https://picsum.photos/seed/tulle-skirt/600/750'],
-            ['slug' => 'kids-denim-jacket', 'cat' => 'kids-girls', 'name' => 'Áo khoác denim bé gái', 'desc' => 'Denim co giãn, túi ngực, nút bạc.', 'price' => 349000, 'compare' => null, 'sku' => 'KG-915', 'feat' => false, 'img' => 'https://picsum.photos/seed/kids-denim/600/750'],
+            ['slug' => 'kids-tulle-skirt', 'cat' => 'kids-girls', 'name' => 'Chân váy tuần dự tiệc bé gái', 'desc' => 'Nhiều lớp tuần bồng, lót cotton mềm, lưng chun co giãn.', 'price' => 229000, 'compare' => 299000, 'sku' => 'KG-901', 'feat' => true, 'img' => 'https://picsum.photos/seed/tulle-skirt/600/750'],
+            ['slug' => 'kids-denim-jacket', 'cat' => 'kids-girls', 'name' => 'Áo khoác denim bé gái', 'desc' => 'Denim co giãn nhẹ, túi ngực, nút kim loại bạc.', 'price' => 349000, 'compare' => null, 'sku' => 'KG-915', 'feat' => false, 'img' => 'https://picsum.photos/seed/kids-denim/600/750'],
 
-            ['slug' => 'leather-loafers', 'cat' => 'shoes-bags', 'name' => 'Giày loafer da cổ điển', 'desc' => 'Da thật, đệm êm, đế cao su.', 'price' => 1290000, 'compare' => 1690000, 'sku' => 'SB-1001', 'feat' => true, 'img' => 'https://picsum.photos/seed/loafers/600/750'],
-            ['slug' => 'canvas-sneakers-low', 'cat' => 'shoes-bags', 'name' => 'Giày sneaker canvas cổ thấp', 'desc' => 'Đế lưu hóa, cổ đệm, đi hằng ngày thoải mái.', 'price' => 599000, 'compare' => 799000, 'sku' => 'SB-1012', 'feat' => true, 'img' => 'https://picsum.photos/seed/canvas-sneakers/600/750'],
-            ['slug' => 'leather-tote', 'cat' => 'shoes-bags', 'name' => 'Túi tote da đứng form', 'desc' => 'Chứa laptop 13", ngăn khóa trong, quai đeo vai.', 'price' => 1590000, 'compare' => null, 'sku' => 'SB-1103', 'feat' => false, 'img' => 'https://picsum.photos/seed/tote-bag/600/750'],
-            ['slug' => 'nylon-backpack', 'cat' => 'shoes-bags', 'name' => 'Balo nylon miệng gập', 'desc' => 'Vỏ chống nước, ngăn laptop đệm, túi bình nước hai bên.', 'price' => 890000, 'compare' => 1090000, 'sku' => 'SB-1120', 'feat' => false, 'img' => 'https://picsum.photos/seed/backpack/600/750'],
+            ['slug' => 'leather-loafers', 'cat' => 'giay-dep', 'name' => 'Giày loafer da cổ điển', 'desc' => 'Da thật, đệm êm chân, đế cao su chống trơn.', 'price' => 1290000, 'compare' => 1690000, 'sku' => 'SB-1001', 'feat' => true, 'img' => 'https://picsum.photos/seed/loafers/600/750'],
+            ['slug' => 'canvas-sneakers-low', 'cat' => 'giay-dep', 'name' => 'Giày sneaker canvas cổ thấp', 'desc' => 'Đế lưu hóa bền, cổ đệm mút, đi làm đi chơi đều thoải mái.', 'price' => 599000, 'compare' => 799000, 'sku' => 'SB-1012', 'feat' => true, 'img' => 'https://picsum.photos/seed/canvas-sneakers/600/750'],
+            ['slug' => 'leather-tote', 'cat' => 'tui-va-balo', 'name' => 'Túi tote da đứng form', 'desc' => 'Chứa laptop 13 inch, ngăn khóa kéo trong, quai đeo vai chắc chắn.', 'price' => 1590000, 'compare' => null, 'sku' => 'SB-1103', 'feat' => false, 'img' => 'https://picsum.photos/seed/tote-bag/600/750'],
+            ['slug' => 'nylon-backpack', 'cat' => 'tui-va-balo', 'name' => 'Balo nylon miệng gập', 'desc' => 'Vỏ chống nước, ngăn laptop đệm, túi bình nước hai bên hông.', 'price' => 890000, 'compare' => 1090000, 'sku' => 'SB-1120', 'feat' => false, 'img' => 'https://picsum.photos/seed/backpack/600/750'],
 
-            ['slug' => 'vitamin-c-serum', 'cat' => 'beauty', 'name' => 'Serum vitamin C sáng da', 'desc' => '15% dẫn xuất vitamin C, HA, dùng sáng kèm kem chống nắng.', 'price' => 399000, 'compare' => 529000, 'sku' => 'BY-2001', 'feat' => true, 'img' => 'https://picsum.photos/seed/vitc-serum/600/750'],
-            ['slug' => 'spf50-gel-cream', 'cat' => 'beauty', 'name' => 'Kem chống nắng gel SPF 50', 'desc' => 'Quang phổ UVA/UVB, finish không nhờn, 50ml.', 'price' => 279000, 'compare' => null, 'sku' => 'BY-2010', 'feat' => false, 'img' => 'https://picsum.photos/seed/spf-cream/600/750'],
+            ['slug' => 'vitamin-c-serum', 'cat' => 'cham-soc-da', 'name' => 'Serum vitamin C sáng da', 'desc' => '15% dẫn xuất ổn định, kết hợp HA cấp ẩm. Dùng buổi sáng, luôn kèm kem chống nắng.', 'price' => 399000, 'compare' => 529000, 'sku' => 'BY-2001', 'feat' => true, 'img' => 'https://picsum.photos/seed/vitc-serum/600/750'],
+            ['slug' => 'spf50-gel-cream', 'cat' => 'chong-nang', 'name' => 'Kem chống nắng dạng gel SPF 50+', 'desc' => 'Quang phổ rộng UVA/UVB, finish trong không bết dính, 50ml.', 'price' => 279000, 'compare' => null, 'sku' => 'BY-2010', 'feat' => false, 'img' => 'https://picsum.photos/seed/spf-cream/600/750'],
         ];
 
         foreach ($items as &$item) {
@@ -113,7 +135,7 @@ class CatalogSeeder extends Seeder
             'tops' => [
                 ['size' => 'S', 'color' => 'Ngà', 'stock' => 15],
                 ['size' => 'M', 'color' => 'Đen', 'stock' => 20],
-                ['size' => 'L', 'color' => 'Camel', 'stock' => 9],
+                ['size' => 'L', 'color' => 'Nâu camel', 'stock' => 9],
             ],
             'bottoms' => [
                 ['size' => '28', 'color' => 'Indigo', 'stock' => 14],
@@ -132,7 +154,7 @@ class CatalogSeeder extends Seeder
                 ['size' => '42', 'color' => 'Đen', 'stock' => 5],
             ],
             'bags' => [
-                ['size' => 'Freesize', 'color' => 'Tan', 'stock' => 10],
+                ['size' => 'Freesize', 'color' => 'Nâu sáng', 'stock' => 10],
                 ['size' => 'Freesize', 'color' => 'Đen', 'stock' => 12],
             ],
             'beauty' => [
@@ -140,9 +162,9 @@ class CatalogSeeder extends Seeder
                 ['size' => '50ml', 'color' => 'Combo x2', 'stock' => 15],
             ],
             'kids' => [
-                ['size' => '4Y', 'color' => 'Xám', 'stock' => 14],
-                ['size' => '6Y', 'color' => 'Navy', 'stock' => 12],
-                ['size' => '8Y', 'color' => 'Đỏ', 'stock' => 10],
+                ['size' => '4 tuổi', 'color' => 'Xám', 'stock' => 14],
+                ['size' => '6 tuổi', 'color' => 'Navy', 'stock' => 12],
+                ['size' => '8 tuổi', 'color' => 'Đỏ', 'stock' => 10],
             ],
         ];
 
@@ -152,23 +174,19 @@ class CatalogSeeder extends Seeder
                 continue;
             }
 
-            if ($row['cat'] === 'shoes-bags') {
-                $variantKey = str_contains($row['slug'], 'tote') || str_contains($row['slug'], 'backpack')
-                    ? 'bags'
-                    : 'shoes';
-            } else {
-                $variantKey = match ($row['cat']) {
-                    'women-dresses' => 'dress',
-                    'women-tops' => 'tops',
-                    'women-bottoms' => 'bottoms',
-                    'men-shirts' => 'shirt',
-                    'men-pants' => 'bottoms',
-                    'men-jackets' => 'tops',
-                    'kids-boys', 'kids-girls' => 'kids',
-                    'beauty' => 'beauty',
-                    default => 'tops',
-                };
-            }
+            $variantKey = match ($row['cat']) {
+                'women-dresses' => 'dress',
+                'women-tops' => 'tops',
+                'women-bottoms' => 'bottoms',
+                'men-shirts' => 'shirt',
+                'men-pants' => 'bottoms',
+                'men-jackets' => 'tops',
+                'kids-boys', 'kids-girls' => 'kids',
+                'giay-dep' => 'shoes',
+                'tui-va-balo' => 'bags',
+                'cham-soc-da', 'chong-nang' => 'beauty',
+                default => 'tops',
+            };
 
             $isOnSaleSeed = isset($row['compare']) && $row['compare'] !== null && (float) $row['compare'] > (float) $row['price'];
 
@@ -204,11 +222,11 @@ class CatalogSeeder extends Seeder
         }
 
         $bannerSlides = [
-            ['title' => 'Siêu sale thời trang', 'path' => 'https://picsum.photos/seed/banner-mega/1400/420', 'link' => '/products', 'order' => 0],
-            ['title' => 'Giày dép mùa mới', 'path' => 'https://picsum.photos/seed/banner-shoes/1400/420', 'link' => '/products?q=giày', 'order' => 1],
-            ['title' => 'Mỹ phẩm chăm da', 'path' => 'https://picsum.photos/seed/banner-beauty/1400/420', 'link' => '/products?category='.$cats['beauty']->id, 'order' => 2],
-            ['title' => 'Đồ trẻ em giảm tới 40%', 'path' => 'https://picsum.photos/seed/banner-kids/1400/420', 'link' => '/products?category='.$cats['kids']->id, 'order' => 3],
-            ['title' => 'Thành viên miễn phí ship', 'path' => 'https://picsum.photos/seed/banner-ship/1400/420', 'link' => '/cart', 'order' => 4],
+            ['title' => 'Siêu sale thời trang — giảm sâu cuối tuần', 'path' => 'https://picsum.photos/seed/banner-mega/1400/420', 'link' => '/products', 'order' => 0],
+            ['title' => 'Giày dép & sneaker mùa mới', 'path' => 'https://picsum.photos/seed/banner-shoes/1400/420', 'link' => '/products?category='.$cats['giay-dep']->id, 'order' => 1],
+            ['title' => 'Chăm sóc da & làm đẹp', 'path' => 'https://picsum.photos/seed/banner-beauty/1400/420', 'link' => '/products?category='.$cats['beauty']->id, 'order' => 2],
+            ['title' => 'Đồ trẻ em — bền đẹp cho bé yêu', 'path' => 'https://picsum.photos/seed/banner-kids/1400/420', 'link' => '/products?category='.$cats['kids']->id, 'order' => 3],
+            ['title' => 'Miễn phí vận chuyển đơn từ 500.000đ', 'path' => 'https://picsum.photos/seed/banner-ship/1400/420', 'link' => '/cart', 'order' => 4],
         ];
 
         foreach ($bannerSlides as $b) {

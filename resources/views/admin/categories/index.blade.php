@@ -14,6 +14,7 @@
             <table class="admin-table">
                 <thead>
                     <tr>
+                        <th class="w-20">Ảnh</th>
                         <th>Tên</th>
                         <th>Slug</th>
                         <th>Hoạt động</th>
@@ -23,6 +24,13 @@
                 <tbody>
                     @foreach($categories as $c)
                         <tr>
+                            <td>
+                                @if($c->image_path)
+                                    <img src="{{ $c->imagePublicUrl() }}" alt="" class="h-12 w-16 rounded-md border border-slate-200 object-cover" />
+                                @else
+                                    <span class="text-xs text-slate-400">—</span>
+                                @endif
+                            </td>
                             <td class="font-medium text-slate-900">{{ $c->name }}</td>
                             <td class="font-mono text-xs text-slate-500">{{ $c->slug }}</td>
                             <td>{{ $c->is_active ? 'Có' : 'Không' }}</td>
