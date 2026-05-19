@@ -9,7 +9,7 @@
 
         <!-- Name -->
         <div>
-            <x-input-label for="name" :value="__('Name')" />
+            <x-input-label for="name" :value="__('Họ tên')" />
             <x-text-input id="name" class="block mt-1 w-full" type="text" name="name" :value="old('name')" required autofocus autocomplete="name" />
             <x-input-error :messages="$errors->get('name')" class="mt-2" />
         </div>
@@ -23,7 +23,7 @@
 
         <!-- Password -->
         <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
+            <x-input-label for="password" :value="__('Mật khẩu')" />
 
             <x-text-input id="password" class="block mt-1 w-full"
                             type="password"
@@ -35,7 +35,7 @@
 
         <!-- Confirm Password -->
         <div class="mt-4">
-            <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
+            <x-input-label for="password_confirmation" :value="__('Xác nhận mật khẩu')" />
 
             <x-text-input id="password_confirmation" class="block mt-1 w-full"
                             type="password"
@@ -44,14 +44,27 @@
             <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
         </div>
 
-        <div class="flex items-center justify-end mt-4">
-            <a class="text-sm text-[color:var(--brand)] underline underline-offset-2 hover:no-underline focus:outline-none" href="{{ route('login') }}">
-                {{ __('Already registered?') }}
-            </a>
+        <div class="flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+                @if (Route::has('password.request'))
+                    <a class="text-sm text-[color:var(--brand)] underline underline-offset-2 hover:no-underline focus:outline-none" href="{{ route('password.request') }}">
+                        {{ __('Quên mật khẩu?') }}
+                    </a>
+                @endif
 
-            <x-primary-button class="ms-4">
-                {{ __('Register') }}
-            </x-primary-button>
+                <x-primary-button>
+                    {{ __('Đăng ký') }}
+                </x-primary-button>
+            </div>
+
+            <div class="text-center pt-4 border-t border-[color:var(--line-soft)]">
+                <p class="text-sm text-[color:var(--text-muted)]">
+                    {{ __('Đã có tài khoản?') }}
+                    <a href="{{ route('login') }}" class="text-[color:var(--brand)] underline underline-offset-2 hover:no-underline font-medium focus:outline-none">
+                        {{ __('Đăng nhập ngay') }}
+                    </a>
+                </p>
+            </div>
         </div>
     </form>
 </x-guest-layout>

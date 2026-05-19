@@ -22,10 +22,25 @@
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
 
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Email Password Reset Link') }}
-            </x-primary-button>
+        <div class="flex flex-col gap-4 mt-4">
+            <div class="flex-col gap-2">
+                <x-primary-button class="w-full">
+                    {{ __('Email Password Reset Link') }}
+                </x-primary-button>
+            </div>
+
+            <div class="flex gap-4 text-sm">
+                @if (Route::has('login'))
+                    <a href="{{ route('login') }}" class="text-[color:var(--brand)] underline underline-offset-2 hover:no-underline focus:outline-none">
+                        {{ __('Back to Login') }}
+                    </a>
+                @endif
+                @if (Route::has('register'))
+                    <a href="{{ route('register') }}" class="text-[color:var(--brand)] underline underline-offset-2 hover:no-underline focus:outline-none">
+                        {{ __('Register') }}
+                    </a>
+                @endif
+            </div>
         </div>
     </form>
 </x-guest-layout>

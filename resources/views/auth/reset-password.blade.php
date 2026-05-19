@@ -35,10 +35,18 @@
             <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
         </div>
 
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
+        <div class="flex flex-col gap-4 mt-4">
+            <x-primary-button class="w-full">
                 {{ __('Reset Password') }}
             </x-primary-button>
+
+            @if (Route::has('login'))
+                <div class="text-center pt-4 border-t border-[color:var(--line-soft)]">
+                    <a href="{{ route('login') }}" class="text-sm text-[color:var(--brand)] underline underline-offset-2 hover:no-underline focus:outline-none">
+                        {{ __('Back to Login') }}
+                    </a>
+                </div>
+            @endif
         </div>
     </form>
 </x-guest-layout>
