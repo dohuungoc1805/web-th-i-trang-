@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Shop;
 
 use App\Http\Controllers\Controller;
+use App\Services\ChatbotProductContextService;
 use App\Services\GeminiService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -12,6 +13,7 @@ class ChatController extends Controller
 {
     public function __construct(
         private GeminiService $geminiService,
+        private ChatbotProductContextService $productContextService,
     ) {}
 
     public function store(Request $request): JsonResponse
@@ -22,8 +24,19 @@ class ChatController extends Controller
         }
         RateLimiter::hit($key, 60);
         $data = $request->validate(['message' => 'required|string|min:1|max:2000']);
-        $ctx = 'Store: '.config('app.name').'. We sell fashion. Payment: cash on delivery.';
-        $text = $this->geminiService->generateChatReply($data['message'], $ctx);
+        $message = $data['message'];
+
+        $ctx = 'Store: '.config('app.name').'. We sell fashion products online in Vietnam. Product links are internal store links. Payment: cash on delivery and online methods if available at checkout.';
+        $candidates = $this->productContextService->findCandidates(
+            $message,
+            (int) config('gemini.chat_max_candidates', 6)
+        );
+
+        $text = $this->geminiService->generateChatReply($message, $ctx, $candidates);
+
+        if (str_contains(strtolower($text), 'temporarily unavailable') || str_contains(strtolower($text), 'something went wrong')) {
+            $text = $this->productContextService->fallbackReply($message, $candidates);
+        }
 
         return response()->json(['reply' => $text]);
     }

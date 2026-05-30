@@ -15,7 +15,7 @@ class GeminiService
         $this->model = (string) config('gemini.model', 'gemini-2.0-flash');
     }
 
-    public function generateChatReply(string $userMessage, ?string $systemContext = null): string
+    public function generateChatReply(string $userMessage, ?string $systemContext = null, array $productCandidates = []): string
     {
         if ($this->apiKey === '') {
             return 'Chat is not configured. Please set GEMINI_API_KEY in the environment.';
@@ -25,11 +25,25 @@ class GeminiService
             $this->model,
             urlencode($this->apiKey)
         );
-        $text = 'You are a friendly fashion e-commerce shopping assistant. Help with sizing, returns policy in general terms, and navigating the store. Be concise. ';
+
+        $maxCandidates = (int) config('gemini.chat_max_candidates', 6);
+        $contextCandidates = array_slice($productCandidates, 0, max(1, $maxCandidates));
+
+        $policy = "You are a fashion shopping assistant for this website.\n"
+            . "Rules:\n"
+            . "1) Only recommend products from the provided PRODUCT_CANDIDATES list.\n"
+            . "2) Never invent product names, prices, stock, or links.\n"
+            . "3) If relevant products exist, recommend 2-3 items with a short reason and include their exact product_url.\n"
+            . "4) If no relevant product exists, say so and ask one follow-up question about style, category, or budget.\n"
+            . "5) Keep the answer concise, natural Vietnamese.\n";
+
+        $text = $policy;
         if ($systemContext) {
-            $text .= "Store context: {$systemContext}\n\n";
+            $text .= "\nSTORE_CONTEXT:\n{$systemContext}\n";
         }
-        $text .= "Customer: {$userMessage}";
+
+        $text .= "\nPRODUCT_CANDIDATES_JSON:\n".json_encode($contextCandidates, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)."\n";
+        $text .= "\nCUSTOMER_MESSAGE:\n{$userMessage}";
 
         $payload = [
             'contents' => [
@@ -40,7 +54,7 @@ class GeminiService
             ],
             'generationConfig' => [
                 'maxOutputTokens' => 1024,
-                'temperature' => 0.7,
+                'temperature' => (float) config('gemini.chat_temperature', 0.35),
             ],
         ];
         try {
