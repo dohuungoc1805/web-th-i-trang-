@@ -6,6 +6,8 @@ use App\Http\Controllers\Admin\CouponController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\ProductPromotionController;
+use App\Http\Controllers\Admin\PurchaseReceiptController;
 use App\Http\Controllers\Admin\ReviewModerationController;
 use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
@@ -17,9 +19,17 @@ Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->name('admin.'
 
     Route::resource('categories', CategoryController::class)->except(['show']);
     Route::get('products/quick-search', [ProductController::class, 'quickSearch'])->name('products.quick-search');
+    Route::get('products/export', [ProductController::class, 'export'])->name('products.export');
+    Route::get('products/template', [ProductController::class, 'template'])->name('products.template');
+    Route::post('products/import', [ProductController::class, 'import'])->name('products.import');
     Route::resource('products', ProductController::class)->except(['show']);
     Route::resource('coupons', CouponController::class)->except(['show']);
     Route::resource('banners', BannerController::class)->except(['show']);
+    Route::resource('promotions', ProductPromotionController::class)->except(['show', 'destroy']);
+    Route::get('purchases', [PurchaseReceiptController::class, 'index'])->name('purchases.index');
+    Route::get('purchases/create', [PurchaseReceiptController::class, 'create'])->name('purchases.create');
+    Route::post('purchases', [PurchaseReceiptController::class, 'store'])->name('purchases.store');
+    Route::get('purchases/{purchase}', [PurchaseReceiptController::class, 'show'])->name('purchases.show');
 
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/export', [OrderController::class, 'export'])->name('orders.export');

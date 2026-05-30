@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Exports\ProductsExport;
+use App\Exports\ProductsTemplateExport;
 use App\Http\Controllers\Controller;
+use App\Imports\ProductsImport;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductImage;
@@ -14,6 +17,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ProductController extends Controller
 {
@@ -61,6 +66,33 @@ class ProductController extends Controller
         ]);
 
         return response()->json(['data' => $rows]);
+    }
+
+    public function export(): BinaryFileResponse
+    {
+        return Excel::download(new ProductsExport, 'products-export.xlsx');
+    }
+
+    public function template(): BinaryFileResponse
+    {
+        return Excel::download(new ProductsTemplateExport, 'products-template.xlsx');
+    }
+
+    public function import(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'file' => 'required|file|mimes:xlsx,xls,csv',
+        ]);
+
+        $import = new ProductsImport;
+        Excel::import($import, $request->file('file'));
+
+        $message = "Import hoàn tất. Tạo mới: {$import->created}, cập nhật: {$import->updated}.";
+        if (count($import->errors) > 0) {
+            $message .= ' Lỗi: '.implode(' | ', array_slice($import->errors, 0, 5));
+        }
+
+        return redirect()->route('admin.products.index')->with('status', $message);
     }
 
     public function create(): View

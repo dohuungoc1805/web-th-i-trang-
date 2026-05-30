@@ -14,6 +14,8 @@ class ProductVariant extends Model
         'color',
         'sku',
         'price',
+        'avg_cost',
+        'last_cost',
         'stock',
     ];
 
@@ -21,6 +23,8 @@ class ProductVariant extends Model
     {
         return [
             'price' => 'decimal:2',
+            'avg_cost' => 'decimal:2',
+            'last_cost' => 'decimal:2',
             'stock' => 'integer',
         ];
     }

@@ -30,11 +30,17 @@
                 <x-admin.nav-link :href="route('admin.orders.index')" :active="request()->routeIs('admin.orders.index') || request()->routeIs('admin.orders.show') || request()->routeIs('admin.orders.update') || request()->routeIs('admin.orders.bulk')">
                     <span class="text-base leading-none" aria-hidden="true">📦</span> Đơn hàng
                 </x-admin.nav-link>
+                <x-admin.nav-link :href="route('admin.purchases.index')" :active="request()->routeIs('admin.purchases.*')">
+                    <span class="text-base leading-none" aria-hidden="true">🧾</span> Nhập hàng
+                </x-admin.nav-link>
                 <x-admin.nav-link :href="route('admin.users.index')" :active="request()->routeIs('admin.users.*')">
                     <span class="text-base leading-none" aria-hidden="true">👤</span> Người dùng
                 </x-admin.nav-link>
                 <x-admin.nav-link :href="route('admin.coupons.index')" :active="request()->routeIs('admin.coupons.*')">
                     <span class="text-base leading-none" aria-hidden="true">🎟️</span> Mã giảm giá
+                </x-admin.nav-link>
+                <x-admin.nav-link :href="route('admin.promotions.index')" :active="request()->routeIs('admin.promotions.*')">
+                    <span class="text-base leading-none" aria-hidden="true">🏷️</span> Khuyến mãi SP
                 </x-admin.nav-link>
                 <x-admin.nav-link :href="route('admin.banners.index')" :active="request()->routeIs('admin.banners.*')">
                     <span class="text-base leading-none" aria-hidden="true">🖼️</span> Banner

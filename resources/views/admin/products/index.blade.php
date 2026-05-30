@@ -7,8 +7,21 @@
                 <h1 class="admin-page-title">Sản phẩm</h1>
                 <p class="admin-page-lead">Quản lý giá, ảnh, biến thể và nhãn marketing.</p>
             </div>
-            <a href="{{ route('admin.products.create') }}" class="admin-btn shrink-0">Thêm sản phẩm</a>
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="{{ route('admin.products.template') }}" class="admin-btn-outline">Tải template Excel</a>
+                <a href="{{ route('admin.products.export') }}" class="admin-btn-outline">Export Excel</a>
+                <a href="{{ route('admin.products.create') }}" class="admin-btn shrink-0">Thêm sản phẩm</a>
+            </div>
         </div>
+
+        <form method="post" action="{{ route('admin.products.import') }}" enctype="multipart/form-data" class="admin-card mb-6 flex flex-wrap items-end gap-3">
+            @csrf
+            <div class="min-w-[16rem] flex-1">
+                <label class="admin-label" for="file">Import Excel theo SKU</label>
+                <input id="file" type="file" name="file" class="admin-input" accept=".xlsx,.xls,.csv" required />
+            </div>
+            <button class="admin-btn" type="submit">Import</button>
+        </form>
 
         <form method="get" class="admin-card mb-6 flex flex-wrap items-end gap-3">
             <div class="min-w-[12rem] flex-1">
