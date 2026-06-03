@@ -12,6 +12,21 @@
 </div>
 <button type="button" id="chat-fab" class="nd-chat-fab !bottom-24 sm:!bottom-6" aria-label="Mở chat"><i class="fas fa-comments"></i></button>
 <script>
+const chatEscapeHtml = (value) => value
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;')
+  .replace(/'/g, '&#039;');
+
+const chatFormatMessage = (value) => {
+  const escaped = chatEscapeHtml(value || '');
+  return escaped
+    .replace(/\[(.+?)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="text-[color:var(--accent)] underline break-all">$1</a>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\n/g, '<br>');
+};
+
 document.getElementById('chat-fab')?.addEventListener('click',()=>{document.getElementById('chat-box').classList.remove('hidden');document.getElementById('chat-box').classList.add('flex');});
 document.getElementById('chat-close')?.addEventListener('click',()=>{document.getElementById('chat-box').classList.add('hidden');document.getElementById('chat-box').classList.remove('flex');});
 document.getElementById('chat-form')?.addEventListener('submit', async (e) => {
@@ -23,7 +38,7 @@ document.getElementById('chat-form')?.addEventListener('submit', async (e) => {
   const append = (role, msg) => {
     const d = document.createElement('div');
     d.className = role==='user' ? 'text-right' : 'text-left';
-    d.innerHTML = '<span class="inline-block max-w-[85%] rounded-2xl px-3 py-2 '+(role==='user'?'bg-[color:var(--accent)] text-white':'bg-white border border-[color:var(--line-soft)] text-[color:var(--text-main)]')+'">'+msg.replace(/</g,'&lt;')+'</span>';
+    d.innerHTML = '<span class="inline-block max-w-[85%] rounded-2xl px-3 py-2 '+(role==='user'?'bg-[color:var(--accent)] text-white':'bg-white border border-[color:var(--line-soft)] text-[color:var(--text-main)]')+'">'+chatFormatMessage(msg)+'</span>';
     box.appendChild(d); box.scrollTop = box.scrollHeight;
   };
   append('user', text); input.value='';

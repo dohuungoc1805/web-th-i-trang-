@@ -75,6 +75,8 @@ class ChatbotProductContextService
             $lines[] = sprintf('- %s (%s, %s): %s', $candidate['name'], $price, $stockText, $candidate['product_url']);
         }
 
+        $lines[] = 'Bạn có thể bấm trực tiếp vào đường dẫn ở từng sản phẩm.';
+
         $lines[] = 'Nếu bạn muốn, mình có thể lọc tiếp theo ngân sách hoặc phong cách cụ thể.';
 
         return implode("\n", $lines);
